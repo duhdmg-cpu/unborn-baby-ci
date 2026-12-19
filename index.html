@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>未出世嬰兒危疾保 互動大比拼（完整疾病標籤版）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #f8fafc 50%, #ecfdf5 100%);
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+    }
+    .glass-modal {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+    }
+    .plan-pill {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .plan-pill:hover {
+      transform: translateY(-1px);
+    }
+    .feature-row {
+      transition: all 0.18s ease;
+      cursor: pointer;
+    }
+    .feature-row:hover {
+      background: rgba(241, 245, 249, 0.95);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+    .modal-enter {
+      animation: modalIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.96) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="text-slate-800 pb-16">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 glass-card border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-black text-lg shadow-md">
+          危
+        </div>
+        <div>
+          <h1 class="text-lg md:text-xl font-black text-slate-900 leading-tight">
+            未出世嬰兒危疾保 互動大比拼
+          </h1>
+          <p class="text-xs text-slate-500">
+            保額 HK$1,014,000（按 1 USD = 7.8 HKD 統一換算）｜ 2026 年 12 月完整疾病版
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-full">
+        <span>👆</span>
+        <span>三選二並排比較 · 雙欄標籤式疾病對比</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 pt-6 space-y-6">
+    <!-- Plan Selector -->
+    <section class="glass-card rounded-2xl p-4 md:p-5 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">1. 選擇要比較的 2 份計劃（三選二）</h2>
+          <p class="text-xs text-slate-500">點選第 3 份計劃時，會自動替換最先選中的計劃</p>
+        </div>
+        <span id="selectionBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-600 self-start md:self-auto">
+          已選 2 / 2 份
+        </span>
+      </div>
+      <div id="planSelector" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- 2026 Q4 Promotion Controls -->
+    <section class="glass-card rounded-2xl p-4 md:p-5 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">2. 2026 Q4 最新首年／首兩年優惠開關</h2>
+          <p class="text-xs text-slate-500">即時套用折扣，並同步反映在下方「預計實繳總供款」及折線圖</p>
+        </div>
+        <span class="hidden sm:inline-block text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-1 rounded-full">
+          推廣期至 2026/12/31
+        </span>
+      </div>
+      <div id="promoControls" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- Simplified Summary Cards -->
+    <section id="summaryCards" class="grid grid-cols-1 md:grid-cols-2 gap-4"></section>
+
+    <!-- Dynamic Line Chart -->
+    <section class="glass-card rounded-2xl p-4 md:p-6 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-base md:text-lg font-bold text-slate-900 flex items-center gap-2">
+            <span>📈</span> 保費與價值動態折線圖（HKD）
+          </h2>
+          <p id="chartSubtitle" class="text-xs text-slate-500">
+            累積實繳保費（即時反映上方優惠開關與供款期分別）
+          </p>
+        </div>
+        <div class="inline-flex bg-slate-100 p-1 rounded-xl self-start md:self-auto flex-wrap">
+          <button data-chart="premium" class="chart-tab px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-slate-900 text-white shadow">
+            累積實繳保費
+          </button>
+          <button data-chart="totalCash" class="chart-tab px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
+            預期總退保價值
+          </button>
+          <button data-chart="guaranteedCash" class="chart-tab px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
+            保證現金價值
+          </button>
+        </div>
+      </div>
+      <div class="relative w-full h-[300px] md:h-[360px]">
+        <canvas id="comparisonChart"></canvas>
+      </div>
+      <p class="text-[11px] text-slate-400 mt-3 text-center">
+        * 數據按宏利《保寶未來》25年建議書、忠意《跨越無限保》25年建議書及永明《萬家康尊尚保－福寶保》20年市場對比圖換算（1 USD = 7.8 HKD），未計保監局 0.1% 徵費。
+      </p>
+    </section>
+
+    <!-- 14-Item Detailed Comparison Table -->
+    <section class="glass-card rounded-2xl p-4 md:p-6 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-base md:text-lg font-bold text-slate-900 flex items-center gap-2">
+            <span>🔍</span> 14 項核心細項大比拼
+          </h2>
+          <p class="text-xs text-slate-500">
+            點擊任何一項細項卡片，即會彈出<span class="font-semibold text-teal-600">透明毛玻璃詳情框</span>（第 2 項提供完整 100% 疾病雙欄標籤對比）
+          </p>
+        </div>
+      </div>
+
+      <!-- Sticky Column Headers -->
+      <div id="tableHeader" class="grid grid-cols-12 gap-2 md:gap-3 px-3 py-2.5 rounded-xl bg-slate-900 text-white text-xs md:text-sm font-bold mb-2 sticky top-[68px] z-20 shadow">
+      </div>
+
+      <!-- Feature Rows -->
+      <div id="featureTable" class="space-y-2"></div>
+    </section>
+
+    <!-- Dynamic Golden Script Card -->
+    <section id="momVerdict" class="rounded-2xl p-5 md:p-6 shadow-md text-white bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950">
+    </section>
+  </main>
+
+  <!-- Glassmorphism Modal -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 md:p-6 bg-slate-900/45 backdrop-blur-sm">
+    <div class="glass-modal modal-enter w-full max-w-5xl max-h-[92vh] rounded-3xl flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200/80 bg-white/75">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-slate-900 text-white flex items-center justify-center text-sm shadow">
+            🛡️
+          </div>
+          <div>
+            <div id="modalIndexBadge" class="text-[11px] font-bold text-teal-600"></div>
+            <h3 id="modalTitle" class="text-base md:text-lg font-black text-slate-900 leading-tight"></h3>
+          </div>
+        </div>
+        <button id="closeModalBtn" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold transition">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div id="modalBody" class="p-4 sm:p-5 overflow-y-auto custom-scroll space-y-4 flex-1"></div>
+
+      <!-- Modal Footer -->
+      <div class="flex items-center justify-between px-5 py-3 border-t border-slate-200/80 bg-white/80">
+        <button id="prevFeatureBtn" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+          ‹ 上一項
+        </button>
+        <span class="text-[11px] text-slate-400 hidden sm:inline">可用鍵盤 ← / → 切換，ESC 關閉</span>
+        <button id="nextFeatureBtn" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+          下一項 ›
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PLANS = {
+      manulife: {
+        id: 'manulife',
+        brand: '宏利 MANULIFE',
+        name: '守護無間危疾保險計劃（保寶未來）',
+        shortName: '宏利 保寶未來',
+        termYears: 25,
+        annualPremiumHKD: 11755,
+        color: '#10b981',
+        colorDark: '#047857',
+        bgSoft: 'rgba(16, 185, 129, 0.08)',
+        borderClass: 'border-emerald-400',
+        panelBg: 'bg-emerald-50/40 border-emerald-200',
+        badgeClass: 'bg-emerald-600 text-white',
+        years: [0, 1, 2, 5, 10, 15, 20, 25, 30, 40, 50, 65],
+        guaranteedCashHKD: [0, 0, 0, 0, 11755, 35264, 70528, 132241, 176319, 293865, 293865, 293865],
+        totalCashHKD: [0, 0, 0, 203, 13806, 63734, 153652, 261690, 428688, 980000, 1950000, 5667184]
+      },
+      generali: {
+        id: 'generali',
+        brand: '忠意 GENERALI',
+        name: '跨越無限保（未來之寶）',
+        shortName: '忠意 跨越無限保',
+        termYears: 25,
+        annualPremiumHKD: 10231,
+        color: '#e11d48',
+        colorDark: '#be123c',
+        bgSoft: 'rgba(225, 29, 72, 0.08)',
+        borderClass: 'border-rose-400',
+        panelBg: 'bg-rose-50/40 border-rose-200',
+        badgeClass: 'bg-rose-600 text-white',
+        years: [0, 1, 2, 5, 10, 15, 20, 25, 30, 40, 50, 65],
+        guaranteedCashHKD: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        totalCashHKD: [0, 0, 0, 1069, 37409, 76206, 221785, 345361, 510744, 971646, 1806722, 4794878]
+      },
+      sunlife: {
+        id: 'sunlife',
+        brand: '永明 SUN LIFE',
+        name: '萬家康尊尚保（福寶保）',
+        shortName: '永明 福寶保',
+        termYears: 20,
+        annualPremiumHKD: 12492,
+        color: '#f59e0b',
+        colorDark: '#b45309',
+        bgSoft: 'rgba(245, 158, 11, 0.08)',
+        borderClass: 'border-amber-400',
+        panelBg: 'bg-amber-50/40 border-amber-200',
+        badgeClass: 'bg-amber-500 text-white',
+        years: [0, 1, 2, 5, 10, 15, 20, 25, 30, 40, 50, 65],
+        guaranteedCashHKD: [0, 0, 0, 0, 6246, 37476, 249849, 249849, 249849, 249849, 249849, 249849],
+        totalCashHKD: [0, 0, 0, 1500, 32000, 118000, 332467, 438000, 566849, 980000, 1820000, 4850000]
+      }
+    };
+
+    // Complete Disease Lists (100% matching the 3 PDFs)
+    // Ordered by commonality (rank 1 = most common, higher = rarer)
+    const FULL_DISEASES = {
+      severe: {
+        manulife: [
+          '癌症', '突發性心臟病(心肌梗塞)', '中風', '亞爾茲默氏症/不可還原之器質腦退化性疾病(痴呆)', '柏金遜病',
+          '冠狀動脈搭橋手術', '腎衰竭', '末期肝病', '末期肺病', '心瓣手術',
+          '良性腦腫瘤', '主要器官移植', '其他嚴重冠狀動脈疾病', '雙目失明', '失聰',
+          '主動脈手術', '心肌病', '紅斑狼瘡', '嚴重類風濕關節炎', '嚴重灼傷',
+          '嚴重頭部創傷', '昏迷', '植物人', '癱瘓', '斷肢',
+          '細菌性腦(脊)膜炎', '腦炎', '暴發性病毒性肝炎', '急性壞死性胰臟炎', '再發性慢性胰臟炎',
+          '再生障礙性貧血', '多發性硬化', '嚴重克羅恩氏病', '嚴重潰瘍性結腸炎', '完全及永久傷殘',
+          '末期疾病', '感染性心內膜炎', '失去一肢及一眼', '喪失語言能力', '系統性硬化',
+          '重症肌無力', '原發性肺動脈高血壓', '慢性腎上腺功能不全', '遺傳性肌肉萎縮症', '脊骨肌萎縮症',
+          '肌萎縮性脊髓側索硬化', '原發性側索硬化', '進行性肌肉萎縮', '延髓性逐漸癱瘓', '核上神經逐漸癱瘓',
+          '溶血性鏈球菌引致之壞疽', '囊腫性腎髓病', '嗜鉻細胞瘤', '脊髓灰質炎(小兒麻痺症)', '因輸血而感染愛滋病',
+          '因職業引致之人類免疫力缺乏症病毒', '因侵害而感染之人類免疫力缺乏症病毒', '克雅二氏症', '伊波拉出血熱', '象皮病'
+        ], // 60 items
+        generali: [
+          '癌症', '心臟病發作', '中風', '亞爾茲默氏病/不可還原之器質性腦退化疾病', '柏金遜病',
+          '需要進行外科手術的冠狀動脈病', '腎衰竭', '慢性肝病', '慢性自體免疫性肝炎', '心瓣手術',
+          '良性腦腫瘤', '重要器官移植', '其他嚴重的冠狀動脈疾病', '失明', '失聰',
+          '主動脈手術', '心肌病', '系統性紅斑狼瘡連狼瘡性腎炎', '嚴重類風濕關節炎', '嚴重燒傷',
+          '嚴重頭部創傷', '昏迷', '植物人', '癱瘓', '半身不遂',
+          '斷肢', '細菌性腦(脊)膜炎', '結核性腦膜炎', '腦炎', '暴發性肝炎',
+          '急性壞死及出血性胰腺炎', '再發性慢性胰臟炎', '再生障礙性貧血', '多發性硬化症', '嚴重克隆氏病',
+          '嚴重潰瘍性結腸炎', '不能獨立生活', '末期疾病', '傳染性心內膜炎', '失去一肢及一眼失明',
+          '喪失語言能力', '系統性硬皮病', '嚴重重症肌無力症', '原發性肺動脈高血壓', '慢性腎上腺功能不全(愛狄信病)',
+          '嚴重支氣管擴張', '嚴重肺氣腫', '嚴重肺纖維化', '嚴重骨質疏鬆症', '肌肉營養不良症',
+          '運動神經原疾病', '進行性核上性麻痺', '腦動脈瘤或動靜脈畸形外科手術', '心臟功能損害', '腎臟功能損害',
+          '肝臟功能損害', '肺功能損害', '壞死性筋膜炎', '艾森門格綜合症', '髓質囊腫腎病',
+          '嗜鉻細胞瘤', '脊髓灰質炎', '因輸血感染愛滋病', '因職業感染人體免疫力缺乏病毒', '因侵害而感染人類免疫力缺乏病毒',
+          '因器官移植而感染人類免疫力缺乏病毒', '克雅二氏症(瘋牛症)', '伊波拉', '象皮病'
+        ], // 69 items
+        sunlife: [
+          '癌症', '心臟病', '中風', '亞爾茲默氏病/不可還原之器質性腦退化疾病(腦退化症)', '柏金遜病',
+          '冠狀動脈手術', '腎衰竭', '末期肝衰竭', '末期肺病', '心臟瓣膜替換',
+          '良性腦腫瘤', '主要器官移植', '其他嚴重的冠狀動脈疾病', '完全失明', '失聰',
+          '主動脈手術', '主動脈夾層瘤', '心肌病', '伴有狼瘡性腎炎的系統性紅斑狼瘡', '嚴重類風濕性關節炎',
+          '嚴重燒傷', '嚴重頭部創傷', '昏迷', '植物人', '癱瘓',
+          '偏癱', '斷肢', '細菌感染性腦膜炎', '結核腦膜炎', '腦炎',
+          '暴發性肝炎', '慢性自體免疫肝炎', '復發性慢性胰腺炎', '再生障礙性貧血', '多發性硬化症',
+          '嚴重克隆氏症', '潰瘍性結腸炎', '完全及永久傷殘', '不能獨立生活', '末期疾病',
+          '傳染性心內膜炎', '失去一肢及一眼', '喪失語言能力', '系統性硬皮病', '嚴重重症肌無力',
+          '原發性肺動脈高血壓', '慢性腎上腺功能不全', '慢性阻塞性肺病', '嚴重支氣管擴張', '嚴重肺氣腫',
+          '嚴重肺纖維化', '轉移性腦腫瘤', '糖尿病併發症引致切除雙足', '肌肉營養不良症', '脊髓肌肉萎縮症',
+          '肌萎縮性脊髓側索硬化', '原發性側索硬化症', '嚴重進行性肌肉萎縮症', '延髓性逐漸癱瘓', '進行性核上神經麻痹',
+          '壞死性筋膜炎', '艾森門格氏症狀', '囊腫性腎髓病', '嗜鉻細胞瘤', '脊髓灰質炎(小兒麻痺症)',
+          '透過輸血而感染愛滋病及人體免疫力缺乏病毒', '因職業感染人體免疫力缺乏病毒', '醫療引致感染人體免疫力缺乏病毒', '克雅氏症', '伊波拉',
+          '象皮病'
+        ] // 71 items
+      },
+      early: {
+        manulife: [
+          '原位癌', '早期惡性腫瘤', '早期甲狀腺癌', '因冠狀動脈疾病進行血管成形術及其他創傷性治療', '心瓣膜疾病的次級創傷性治療',
+          '心臟起搏器植入術', '於頸動脈進行血管成形術及植入支架', '頸動脈手術', '骨質疏鬆症連骨折', '慢性肺病',
+          '肝炎連肝硬化', '肝臟手術', '膽道重建手術', '單腎切除手術', '單肺切除手術',
+          '糖尿病視網膜病變', '主動脈疾病的血管介入治療或主動脈瘤', '周圍動脈疾病的血管介入治療', '大腦動脈瘤的血管介入治療', '須作手術之大腦動脈瘤或動靜脈畸形',
+          '腦下垂體腫瘤切除手術', '腦硬膜下血腫手術', '植入大腦內分流器', '植入靜脈過濾器', '心包切除術',
+          '主要器官移植(於器官移植輪候冊名單上)', '因腎上腺腺瘤的腎上腺切除術', '次級嚴重心臟疾病', '次級嚴重腎臟疾病', '次級嚴重系統性紅斑狼瘡',
+          '次級嚴重細菌性腦(脊)膜炎', '次級嚴重腦炎', '次級嚴重昏迷', '中度嚴重癱瘓', '脊髓炎',
+          '粟粒性肺結核', '單眼失明', '單耳失聰', '失去一肢', '植入人工耳蝸手術',
+          '皮膚移植', '意外引致的臉部灼傷', '意外引致的次級嚴重身體灼傷', '意外受傷所需的面容重建手術'
+        ], // 44 items
+        generali: [
+          '原位癌', '早期惡性腫瘤', '冠狀動脈成形術', '微創進行直接的冠狀動脈搭橋手術', '經皮瓣膜手術',
+          '次級嚴重心臟病發作', '次級嚴重感染性心內膜炎', '早期心肌病', '早期腦退化症(包括早期亞爾茲默氏病)', '嚴重精神疾病',
+          '於頸動脈進行血管成形術或動脈內膜切除術', '骨質疏鬆症連骨折', '慢性肺病', '早期腎衰竭', '肝炎連肝硬化',
+          '肝臟手術', '膽道系統重建手術', '單肺切除手術', '糖尿病視網膜病變', '主動脈疾病或主動脈瘤的血管介入治療',
+          '周圍動脈疾病的血管介入治療', '大腦動脈瘤的血管介入治療', '腦下垂體腫瘤切除手術', '腦硬膜下血腫手術', '植入大腦內分流器',
+          '心包切除術', '重要器官移植(於器官移植輪候冊名單上)', '嚴重中樞性或混合性睡眠窒息症', '手術切除受保良性腫瘤', '急性再生障礙性貧血',
+          '次級嚴重克隆氏病', '次級嚴重潰瘍性結腸炎', '次級嚴重類風濕關節炎', '次級嚴重系統性紅斑狼瘡', '次級嚴重細菌性腦(脊)膜炎',
+          '次級嚴重腦炎', '次級嚴重昏迷', '中度嚴重腦部損傷', '中度嚴重癱瘓', '結核性脊髓炎',
+          '粟粒性肺結核', '繼發性肺動脈高血壓', '一眼失明', '一耳失聰', '失去一肢',
+          '因聲帶麻痺導致喪失說話能力', '植入人工耳蝸手術', '皮膚移植', '意外引致的臉部燒傷', '意外引致的次級嚴重身體燒傷',
+          '意外受傷所需的面容重建手術', '次級嚴重重症肌無力症', '次級嚴重帕金遜症', '次級嚴重脊髓灰質炎', '次級嚴重進行性核上神經麻痺症',
+          '溶血性鏈球菌引致之壞疽', '次級嚴重象皮病',
+          '專注力失調及過度活躍症(ADHD)', '自閉症', '妥瑞症', '意外或疾病引致的智能障礙', '俱心臟併發症的川崎病',
+          '風濕性心瓣疾病', '血友病', '嚴重哮喘', '胰島素依賴型糖尿病', '第三型成骨不全症',
+          '斯蒂爾病', '出血性登革熱'
+        ], // 69 items
+        sunlife: [
+          '原位癌', '乳房原位癌的全乳房切除手術治療', '早期惡性腫瘤', '次級嚴重前列腺惡性腫瘤的全前列腺切除手術治療', '冠狀動脈血管成形術及其他冠狀動脈之創傷性治療法',
+          '微創性直接冠狀動脈搭橋術', '經皮穿刺心臟瓣膜替換', '經皮穿刺心臟瓣膜修補術', '次級嚴重心臟病發作', '次級嚴重傳染性心內膜炎',
+          '早期心肌病', '永久性植入心臟起搏器', '永久性植入心臟除纖顫器', '嚴重高血壓', '須作手術之靜脈曲張',
+          '早期腦退化症(包括早期亞爾茲默氏病)', '嚴重精神病', '須作手術之良性前列腺增生', '嚴重老年性耳聾', '頸動脈血管成形術及其他頸動脈手術',
+          '嚴重骨質疏鬆症併骨折', '意外引起脊椎骨折', '間質性纖維化肺病', '慢性腎功能損害', '肝炎伴肝硬化',
+          '肝臟手術', '膽道再造術', '單腎切除手術', '移除單肺手術', '氣管造口術',
+          '糖尿病引致的視網膜病變', '糖尿病併發症引致切除單足', '主動脈疾病或主動脈瘤的血管介入治療', '下肢或上肢供血動脈血管內介入治療', '腎動脈疾病之血管介入治療',
+          '腸系膜動脈疾病之血管介入治療', '腦動脈瘤的血管內介入手術治療', '須作手術之腦動脈瘤', '腦垂體腫瘤切除手術', '腦硬膜下血腫手術',
+          '腦分流器植入術', '腔靜脈過濾器植入', '心包切除術', '主要器官移植(輪候名單上)', '主要器官功能損害',
+          '嚴重阻塞性睡眠呼吸暫停窒息症', '嚴重中樞神經性或混合性睡眠窒息症', '非重型再生障礙性貧血', '急性出血壞死性胰臟炎', '腎上腺腺瘤的腎上腺切除術',
+          '中度嚴重克隆氏症', '中度嚴重潰瘍性結腸炎', '中度嚴重類風濕性關節炎', '次級嚴重系統性紅斑狼瘡', '早期系統性硬皮病',
+          '次級嚴重細菌性腦膜炎', '次級嚴重腦炎', '次級嚴重昏迷', '次級嚴重頭部創傷', '中度嚴重癱瘓',
+          '結核性脊髓炎', '粟粒性肺結核', '繼發性肺動脈高血壓', '單目失明', '單耳失聰',
+          '失去單肢', '視神經萎縮', '因聲帶麻痺導致喪失說話能力', '耳蝸植入術', '皮膚移植',
+          '意外所致的臉部燒傷', '意外引致的次級嚴重身體燒傷', '因意外受傷而接受面部重建手術', '次級嚴重重症肌無力症', '中度嚴重柏金遜病',
+          '中度嚴重多發性硬化症', '中度嚴重肌肉營養不良症', '早期肌萎縮性脊髓側索硬化', '早期運動神經元病', '早期進行性延髓麻痺症',
+          '早期進行性核上神經麻痺症', '次級嚴重原發性側索硬化症', '次級嚴重進行性肌肉萎縮', '次級嚴重脊髓肌肉萎縮症', '中度嚴重脊髓灰質炎',
+          '次級嚴重克雅氏症', '溶血性鏈球菌引致之壞疽', '次級嚴重象皮病', '因被他人襲擊引致感染HIV', '因器官移植而感染HIV'
+        ] // 90 items
+      },
+      child: {
+        manulife: [
+          '自閉症', '嚴重哮喘', '一型糖尿病', '川崎病', '嚴重腦癇症',
+          '因疾病及/或意外受傷導致智力受損', '出血性登革熱', '嚴重血友病', '腎小球腎炎合併腎病綜合症', '風濕熱合併心瓣膜損害',
+          '斯蒂爾病', '成骨不全症', '威爾遜病', '第一型兒童脊髓肌萎縮', '第二型兒童脊髓肌萎縮',
+          '兒童亨廷頓舞蹈症', '大理石骨病'
+        ], // 17 items
+        generali: [
+          '自閉症', '專注力失調及過度活躍症(ADHD)', '妥瑞症', '嚴重哮喘', '胰島素依賴型糖尿病',
+          '俱心臟併發症的川崎病', '意外或疾病引致的智能障礙', '出血性登革熱', '血友病', '風濕性心瓣疾病',
+          '斯蒂爾病', '第三型成骨不全症'
+        ], // 12 items (note: in Generali these are listed inside the 69 early/non-severe diseases, ~22 yrs)
+        sunlife: [
+          '嚴重自閉症', '嚴重肺炎', '嚴重手足口病', '嚴重哮喘', '胰島素依賴型糖尿病',
+          '川崎病', '嚴重癲癇', '嚴重食物中毒', '疫苗接種嚴重不良反應', '因疾病或意外受傷導致智力受損',
+          '腸套疊手術', '幽門狹窄手術', '特發性脊柱側彎手術', '須要手術之關節脫位', '先天性巨結腸的手術',
+          '出血性登革熱', '嚴重甲型血友病', '嚴重乙型血友病', '腎小球腎炎合併腎病', '風濕熱合併心瓣膜損害',
+          '斯蒂爾病', '成骨不全症', '威爾遜病', '青少年脊髓肌肉萎縮症一型', '青少年脊髓肌肉萎縮症二型',
+          '兒童亨廷頓舞蹈症', '大理石骨病(骨質石化病)'
+        ] // 27 items
+      }
+    };
+
+    // Canonical disease synonym map so identical diseases across insurers don't get falsely flagged as "對方無"
+    const CANON_RULES = [
+      { key: 'cancer', test: /癌症/ },
+      { key: 'heart_attack', test: /心臟病發作|心肌梗塞|^心臟病$/ },
+      { key: 'stroke', test: /中風/ },
+      { key: 'alzheimer', test: /亞爾茲默|腦退化症|痴呆/ },
+      { key: 'parkinson', test: /柏金遜/ },
+      { key: 'cabg', test: /冠狀動脈搭橋|外科手術的冠狀動脈|冠狀動脈手術/ },
+      { key: 'kidney_fail', test: /腎衰竭/ },
+      { key: 'liver_fail', test: /末期肝病|末期肝衰竭/ },
+      { key: 'lung_fail', test: /末期肺病/ },
+      { key: 'heart_valve', test: /心瓣手術|心臟瓣膜替換/ },
+      { key: 'benign_brain', test: /良性腦腫瘤/ },
+      { key: 'organ_transplant', test: /器官移植(?!.*輪候)/ },
+      { key: 'other_cad', test: /其他嚴重.*冠狀動脈/ },
+      { key: 'blind', test: /雙目失明|完全失明|^失明$/ },
+      { key: 'deaf', test: /^失聰$/ },
+      { key: 'aorta_surg', test: /^主動脈手術$/ },
+      { key: 'cardiomyopathy', test: /^心肌病$/ },
+      { key: 'sle', test: /紅斑狼瘡(?!.*次級)/ },
+      { key: 'ra', test: /嚴重類風濕性?關節炎/ },
+      { key: 'burn', test: /嚴重[灼燒]傷/ },
+      { key: 'head_trauma', test: /嚴重頭部創傷/ },
+      { key: 'coma', test: /^昏迷$/ },
+      { key: 'vegetative', test: /植物人/ },
+      { key: 'paralysis', test: /^癱瘓$/ },
+      { key: 'limb_loss', test: /斷肢/ },
+      { key: 'meningitis', test: /細菌.*腦.*膜炎(?!.*次級)/ },
+      { key: 'encephalitis', test: /^腦炎$/ },
+      { key: 'fulminant_hep', test: /暴發性.*肝炎/ },
+      { key: 'chronic_panc', test: /再發性慢性胰臟炎|復發性慢性胰腺炎/ },
+      { key: 'aplasia', test: /^再生障礙性貧血$/ },
+      { key: 'ms', test: /多發性硬化/ },
+      { key: 'crohn', test: /嚴重克[羅隆]恩?氏[病症]/ },
+      { key: 'uc', test: /潰瘍性結腸炎(?!.*中度|.*次級)/ },
+      { key: 'tpd', test: /完全及永久傷殘/ },
+      { key: 'terminal', test: /末期疾病/ },
+      { key: 'endocarditis', test: /心內膜炎(?!.*次級)/ },
+      { key: 'limb_eye', test: /失去一肢及一眼/ },
+      { key: 'speech_loss', test: /喪失語言能力/ },
+      { key: 'scleroderma', test: /系統性硬[化皮]/ },
+      { key: 'mg', test: /重症肌無力(?!.*次級)/ },
+      { key: 'pah', test: /原發性肺動脈高血壓/ },
+      { key: 'adrenal', test: /慢性腎上腺功能不全/ },
+      { key: 'md', test: /肌肉萎縮症|肌肉營養不良症/ },
+      { key: 'sma', test: /脊[骨髓]肌[肉]?萎縮症/ },
+      { key: 'als', test: /肌萎縮性脊髓側索硬化(?!.*早期)/ },
+      { key: 'pls', test: /原發性側索硬化(?!.*次級)/ },
+      { key: 'pma', test: /進行性肌肉萎縮(?!.*次級)/ },
+      { key: 'pbp', test: /延髓性逐漸癱瘓|延髓性.*麻痺/ },
+      { key: 'psp', test: /核上神經.*癱瘓|核上神經.*麻[痺痹]/ },
+      { key: 'gangrene', test: /壞疽/ },
+      { key: 'medullary_kidney', test: /囊腫性腎髓病|髓質囊腫腎病/ },
+      { key: 'pheo', test: /嗜鉻細胞瘤/ },
+      { key: 'polio', test: /脊髓灰質炎(?!.*次級|.*中度)/ },
+      { key: 'hiv_blood', test: /輸血.*愛滋|輸血.*HIV/i },
+      { key: 'hiv_occ', test: /職業.*愛滋|職業.*免疫力缺乏/ },
+      { key: 'hiv_assault', test: /侵害.*免疫力缺乏|襲擊.*HIV/i },
+      { key: 'cjd', test: /克雅.*症(?!.*次級)/ },
+      { key: 'ebola', test: /伊波拉/ },
+      { key: 'elephantiasis', test: /^象皮病$/ },
+      { key: 'auto_hep', test: /慢性自體免疫.*肝炎/ },
+      { key: 'eisenmenger', test: /艾森門格/ },
+      { key: 'indep_life', test: /不能獨立生活/ },
+      { key: 'necrotizing', test: /壞死性筋膜炎/ },
+      { key: 'bronchiectasis', test: /嚴重支氣管擴張/ },
+      { key: 'emphysema', test: /嚴重肺氣腫/ },
+      { key: 'pulm_fibrosis', test: /嚴重肺纖維化/ },
+      { key: 'cis', test: /^原位癌$/ },
+      { key: 'early_malig', test: /^早期惡性腫瘤/ },
+      { key: 'angioplasty', test: /冠狀動脈.*血管成形術|^冠狀動脈成形術$/ },
+      { key: 'pacemaker', test: /心臟起搏器/ },
+      { key: 'carotid', test: /頸動脈.*血管成形術/ },
+      { key: 'osteoporosis_frac', test: /骨質疏鬆症[連併]骨折/ },
+      { key: 'hep_cirrhosis', test: /肝炎[連伴]肝硬化/ },
+      { key: 'liver_surg', test: /^肝臟手術$/ },
+      { key: 'biliary', test: /膽道.*手術|膽道再造/ },
+      { key: 'single_kidney', test: /單腎切除/ },
+      { key: 'single_lung', test: /單肺切除|移除單肺/ },
+      { key: 'dr', test: /糖尿病.*視網膜病變/ },
+      { key: 'aorta_endo', test: /主動脈疾病.*血管介入/ },
+      { key: 'brain_aneu_endo', test: /大腦動脈瘤.*血管.*治療|腦動脈瘤.*血管內介入/ },
+      { key: 'pituitary', test: /腦[下]?垂體腫瘤切除/ },
+      { key: 'subdural', test: /腦硬膜下血腫手術/ },
+      { key: 'shunt', test: /腦.*分流器/ },
+      { key: 'pericardiectomy', test: /心包切除術/ },
+      { key: 'transplant_wait', test: /器官移植.*輪候/ },
+      { key: 'early_ad', test: /早期腦退化/ },
+      { key: 'mental', test: /嚴重精神病|嚴重精神疾病/ },
+      { key: 'miliary_tb', test: /粟粒性肺結核/ },
+      { key: 'one_eye', test: /單[眼目]失明|一眼失明/ },
+      { key: 'one_ear', test: /單耳失聰|一耳失聰/ },
+      { key: 'one_limb', test: /失去[一單]肢/ },
+      { key: 'cochlear', test: /耳蝸植入/ },
+      { key: 'skin_graft', test: /皮膚移植/ },
+      { key: 'face_burn', test: /臉部[灼燒]傷/ },
+      { key: 'body_burn_minor', test: /次級嚴重身體[灼燒]傷/ },
+      { key: 'face_recon', test: /面容重建|面部重建/ },
+      { key: 'autism', test: /自閉症/ },
+      { key: 'adhd', test: /ADHD|專注力失調/ },
+      { key: 'tourette', test: /妥瑞症/ },
+      { key: 'asthma', test: /嚴重哮喘/ },
+      { key: 't1d', test: /一型糖尿病|胰島素依賴型糖尿病/ },
+      { key: 'kawasaki', test: /川崎病/ },
+      { key: 'epilepsy', test: /嚴重[腦癲]癇/ },
+      { key: 'intellect', test: /智力受損|智能障礙/ },
+      { key: 'dengue', test: /出血性登革熱/ },
+      { key: 'hemophilia', test: /血友病/ },
+      { key: 'gn', test: /腎小球腎炎/ },
+      { key: 'rheumatic_heart', test: /風濕[熱性].*心瓣/ },
+      { key: 'still', test: /斯蒂爾病/ },
+      { key: 'oi', test: /成骨不全症/ },
+      { key: 'wilson', test: /威爾遜病/ },
+      { key: 'huntington', test: /亨廷頓舞蹈症/ },
+      { key: 'osteopetrosis', test: /大理石骨病/ },
+      { key: 'sle_minor', test: /次級嚴重系統性紅斑狼瘡/ },
+      { key: 'ra_minor', test: /中度嚴重類風濕|次級嚴重類風濕/ },
+      { key: 'crohn_minor', test: /中度嚴重克隆氏|次級嚴重克隆氏/ },
+      { key: 'uc_minor', test: /中度嚴重潰瘍性|次級嚴重潰瘍性/ },
+      { key: 'meningitis_minor', test: /次級嚴重細菌.*腦.*膜炎/ },
+      { key: 'encephalitis_minor', test: /次級嚴重腦炎/ },
+      { key: 'coma_minor', test: /次級嚴重昏迷/ },
+      { key: 'paralysis_minor', test: /中度嚴重癱瘓/ },
+      { key: 'myelitis', test: /脊髓炎/ },
+      { key: 'sec_pah', test: /繼發性肺動脈高血壓/ },
+      { key: 'vocal_cord', test: /聲帶麻痺/ },
+      { key: 'sleep_apnea', test: /中樞.*睡眠窒息/ },
+      { key: 'pvd', test: /周圍動脈.*血管介入|下肢或上肢供血動脈/ },
+      { key: 'parkinson_minor', test: /次級嚴重帕金遜|中度嚴重柏金遜/ },
+      { key: 'mg_minor', test: /次級嚴重重症肌無力/ },
+      { key: 'polio_minor', test: /次級嚴重脊髓灰質炎|中度嚴重脊髓灰質炎/ }
+    ];
+
+    function getCanon(name) {
+      for (const r of CANON_RULES) {
+        if (r.test.test(name)) return r.key;
+      }
+      return name;
+    }
+
+    const FEATURES = [
+      {
+        id: 'term',
+        title: '1. 保費結構及保證性',
+        summary: {
+          manulife: '✅ 保費保證不變（25年繳）',
+          generali: '✅ 保費定額（25年繳）',
+          sunlife: '⚠️ 定額但非保證（保留調整權）'
+        },
+        detail: {
+          manulife: {
+            headline: '保證固定保費，供款期內絕不加價',
+            points: ['基本計劃名義金額之保費於 25 年繳付期內保證不變。', '每年標準保費約 HK$11,755，總供款約 HK$293,865。'],
+            caveat: '若日後行使通脹加保權益，額外增加的保費則不屬保證。'
+          },
+          generali: {
+            headline: '保費競爭力強，25年總供款最省',
+            points: ['每年標準保費約 HK$10,231，25 年總供款約 HK$255,775。', '比宏利標準總保費平約 HK$38,090（約 13%）。'],
+            caveat: '建議書未有顯示 2026 Q4 固定折扣，需視乎最新推廣核實。'
+          },
+          sunlife: {
+            headline: '20年較早供滿，但須留意非保證條款',
+            points: ['20 年繳年繳約 HK$12,492，總供款約 HK$249,849。', '比宏利／忠意早 5 年完成供款。'],
+            caveat: '小冊子明確寫明「保費為定額和非保證」，保留調整保費權利。'
+          },
+          tip: '問準媽媽一句：「幫 BB 買 25 年危疾，最怕供到一半保險公司話通脹要加價？」宏利保證保費不變係最踏實嘅防線。'
+        }
+      },
+      {
+        id: 'diseases',
+        title: '2. 受保疾病總數（含逐項對比）',
+        isDiseaseRow: true,
+        summary: {
+          manulife: '121 種（60嚴重＋44早期＋17兒童）',
+          generali: '138 種（69嚴重＋69早期/非嚴重）',
+          sunlife: '188 種＋38項複雜手術（71+90+27）'
+        },
+        detail: {
+          manulife: { headline: '121 種核心疾病', points: [], caveat: '' },
+          generali: { headline: '138 種疾病', points: [], caveat: '' },
+          sunlife: { headline: '188 種疾病', points: [], caveat: '' },
+          tip: '「對方無」的獨特疾病已自動排在每欄最上方並以紅色標示；共通疾病則依香港實際常見程度由上而下排列（如癌症、心臟病、中風排最先）。'
+        }
+      },
+      {
+        id: 'first10',
+        title: '3. 首 10/20 年額外嚴重危疾保障',
+        summary: {
+          manulife: '首 10 年 +50%（約 HK$507,000）',
+          generali: '首 10 年 +60%（約 HK$608,400）',
+          sunlife: '首 20 年 +60%（約 HK$608,400）'
+        },
+        detail: {
+          manulife: { headline: '首 10 年額外賠償 50% 名義金額', points: ['首次嚴重危疾合共可獲 150% 賠償，即約 HK$1,521,000。'], caveat: '額外保障期為首 10 個保單年度。' },
+          generali: { headline: '首 10 年額外 +60%（22歲前患癌再加 40%）', points: ['首 10 年嚴重危疾賠 160%（約 HK$1,622,400）。'], caveat: '出生首 90 天內確診減至 20%。' },
+          sunlife: { headline: '福寶保專享長達首 20 年額外 +60%', points: ['覆蓋整個中小學及青少年成長期。'], caveat: '出生後 60 天內索償減至 20%。' },
+          tip: '永明首 20 年送 60% 係佢嘅亮點；對沖時帶出宏利贏在保證現金價值及 ICU 保障。'
+        }
+      },
+      {
+        id: 'earlyImpact',
+        title: '4. 早期／兒童危疾賠償後影響',
+        summary: {
+          manulife: '⚠️ 預支原有保額（會扣減）',
+          generali: '✅ 保額不受影響',
+          sunlife: '✅ 設保額還原（1年後回復100%）'
+        },
+        detail: {
+          manulife: { headline: '預支式設計，賠償額從嚴重危疾中扣除', points: ['每項早期或兒童疾病賠 20%（上限 HK$390,000）。'], caveat: '不設獨立保額還原。' },
+          generali: { headline: '獨立不扣減保額', points: ['早期賠償不影響嚴重危疾主保額；賠滿 100% 豁免保費。'], caveat: '部分疾病設有每名受保人 HK$390,000 上限。' },
+          sunlife: { headline: '70 歲前設「保額還原保障」', points: ['賠出最少 1 年後，嚴重危疾回復至 100%，並豁免 24 個月保費。'], caveat: '限用一次。' },
+          tip: '宏利勝在萬一之後入 ICU 或大病失去自理能力，有額外 100% 獨立現金賠。'
+        }
+      },
+      {
+        id: 'maternity',
+        title: '5. 懷孕恩恤、產後抑鬱及黃疸',
+        summary: {
+          manulife: '105% 恩恤退保費（無產後抑鬱/黃疸）',
+          generali: '105% 恩恤退保費（無產後抑鬱/黃疸）',
+          sunlife: '✅ 105% 恩恤＋產後抑鬱＋嚴重黃疸'
+        },
+        detail: {
+          manulife: { headline: '流產／胎死腹中退回 105% 已繳總保費', points: ['BB 出世後交出世紙轉為受保人。'], caveat: '不設產後抑鬱及黃疸津貼。' },
+          generali: { headline: '105% 恩恤保費回贈保障', points: ['保障流產、胎死腹中或醫生建議終止懷孕。'], caveat: '不設產後抑鬱及黃疸保障。' },
+          sunlife: { headline: '母嬰雙重照顧最齊全', points: ['產後抑鬱賠 5%（上限 HK$97,500）。', '嚴重黃疸住院 5 日照燈，每日賠 0.1%（上限 HK$1,950/日，最多7日）。'], caveat: '須妊娠 37 週或之後出生。' },
+          tip: '黃疸津貼最多約 HK$7,100，買份好的初生醫保反而更實際。'
+        }
+      },
+      {
+        id: 'icu',
+        title: '6. 深切治療部 (ICU) 及複雜手術',
+        summary: {
+          manulife: '✅ 獨立 ICU 保障（級別一20%/級別二100%）',
+          generali: '❌ 無獨立 ICU 保障',
+          sunlife: '⚠️ 無獨立 ICU，改設 38 項複雜手術網'
+        },
+        detail: {
+          manulife: { headline: '非危疾原因入 ICU 一樣有得賠', points: ['級別一：連續住 ICU 3 日以上賠 20%。', '級別二：住 5 日以上＋維生支持＋59項複雜手術賠 100%。'], caveat: '須屬醫療必需。' },
+          generali: { headline: '無獨立 ICU 留醫條款', points: ['須符合 138 種疾病定義。'], caveat: '因嚴重流感／肺炎入 ICU 但未達危疾標準則不獲賠。' },
+          sunlife: { headline: '安全網複雜手術保障（38 項）', points: ['未知疾病需做 38 項複雜手術賠 100%。'], caveat: '單純入住 ICU 觀察不符資格。' },
+          tip: '小朋友細個好易因嚴重 RSV / 肺炎入 ICU，宏利呢一項現實中最實用！'
+        }
+      },
+      {
+        id: 'multi',
+        title: '7. 多重危疾賠償及等候期',
+        summary: {
+          manulife: '癌症5次＋心/中風2次＋腦退化1次',
+          generali: '三大危疾無限次賠償',
+          sunlife: '分3組最多7次（三大危疾互免等候期）'
+        },
+        detail: {
+          manulife: { headline: '持續守護保障，癌症可揀靈活方案', points: ['額外 5 次癌症、2 次心臟病/中風、1 次痴呆/柏金遜。'], caveat: '持續守護保障至 85 歲。' },
+          generali: { headline: '癌症、中風、心臟病不設次數上限', points: ['新症等候期 1 年，癌症復發持續 3 年。'], caveat: '首次重疾後身故賠償降至 20%。' },
+          sunlife: { headline: '三大危疾互相之間不設等候期', points: ['組別1最多 5 次、組別2 1次、組別3 1次。'], caveat: '同一疾病仍須 1 年等候期。' },
+          tip: '幫客戶跳出「無限次」紙面迷思，著重中一次大病時嘅現金流靈活性。'
+        }
+      },
+      {
+        id: 'cancerCash',
+        title: '8. 癌症現金津貼／靈活賠償',
+        summary: {
+          manulife: '✅ 3大方案（可選每月5%現金，上限500%）',
+          generali: '❌ 無每月現金津貼選項',
+          sunlife: '✅ 永安心現金支援（每月1%×18個月）'
+        },
+        detail: {
+          manulife: { headline: '市場首創 3 種靈活癌症賠償方案', points: ['每月可賠 5%（約 HK$50,700/月，上限 500%）。'], caveat: '選每月現金後不再派一筆過持續守護。' },
+          generali: { headline: '純一筆過／積存戶口', points: ['可放於累積戶口生息（現行 4% 非保證）。'], caveat: '無每月現金津貼選項。' },
+          sunlife: { headline: '永安心現金支援', points: ['每月派 1%（約 HK$10,140/月），長達 18 個月。'], caveat: '會喺下次重疾賠償中扣減。' },
+          tip: '宏利每月派 5%（HK$50,700）足夠父母停工全職照顧小朋友。'
+        }
+      },
+      {
+        id: 'disability',
+        title: '9. 長期護理／失去自理能力支援',
+        summary: {
+          manulife: '✅ 生活守護：額外一筆過賠 100%',
+          generali: '⚠️ 屬嚴重疾病之一（無額外疊加）',
+          sunlife: '⚠️ 屬嚴重疾病之一（無額外疊加）'
+        },
+        detail: {
+          manulife: { headline: '16–65 歲額外賠多 HK$1,014,000（100%）', points: ['重疾或級別二 ICU 後無法自理 2 項活動達 180 日即賠。'], caveat: '只限一次賠償。' },
+          generali: { headline: '「不能獨立生活」歸入 69 種嚴重疾病', points: ['屬基本 100% 保障之內。'], caveat: '無額外 100% 疊加。' },
+          sunlife: { headline: '「不能獨立生活」歸入組別3嚴重疾病', points: ['保障至 65 歲。'], caveat: '無額外 100% 疊加。' },
+          tip: '父母總會老，呢筆額外過百萬現金係幫子女將來請人照顧嘅重要後盾。'
+        }
+      },
+      {
+        id: 'childAge',
+        title: '10. 兒童疾病年齡上限與發展項目',
+        summary: {
+          manulife: '至 18 歲（包自閉症，無 ADHD）',
+          generali: '✅ 至 22 歲（包 ADHD、妥瑞症、自閉症）',
+          sunlife: '至 18 歲（包自閉症、手足口病、肺炎）'
+        },
+        detail: {
+          manulife: { headline: '17 種常見兒童疾病，保至 18 歲', points: ['包自閉症、嚴重哮喘、川崎病、腦癇等。'], caveat: '不含 ADHD 及妥瑞症。' },
+          generali: { headline: '保至 22 歲，包 ADHD 及妥瑞症', points: ['覆蓋至大學階段，明文包發育項目。'], caveat: '上限 HK$390,000。' },
+          sunlife: { headline: '27 種兒童疾病，連 2 年豁免保費', points: ['包手足口病、嚴重肺炎、腸套疊手術等。'], caveat: '不含 ADHD 及妥瑞症。' },
+          tip: '直接用上面第 2 項嘅雙欄標籤對比，一眼睇清邊啲係對方無嘅項目。'
+        }
+      },
+      {
+        id: 'guaranteedCash',
+        title: '11. 第 25/30 年保證現金價值',
+        summary: {
+          manulife: '✅ 第 25 年保證 HK$132,241',
+          generali: '❌ 全程保證現金價值為 HK$0',
+          sunlife: '✅ 第 20 年保證 HK$249,849 (100%)'
+        },
+        detail: {
+          manulife: { headline: '第 10 年起有保證價值，第 25 年約 45%', points: ['第 25 年總預期 HK$261,690，65 歲達 HK$5,667,184。'], caveat: '早期回本較慢。' },
+          generali: { headline: '100% 依賴非保證終期紅利', points: ['第 25 年預期總值 HK$345,361。'], caveat: '保證退保金額全程均為 HK$0。' },
+          sunlife: { headline: '20 年繳第 20 年起保證 100% 總保費', points: ['第 20 年保證 HK$249,849。'], caveat: '無紅利鎖定功能。' },
+          tip: '將忠意保證金額係 0 嗰行指畀港媽睇，問佢踏唔踏實。'
+        }
+      },
+      {
+        id: 'lockIn',
+        title: '12. 紅利鎖定（預期變保證）',
+        summary: {
+          manulife: '✅ 第 20 年起可鎖定高達 50%',
+          generali: '✅ 第 15 年起可鎖定最高 20%',
+          sunlife: '❌ 沒有紅利鎖定選項'
+        },
+        detail: {
+          manulife: { headline: '最高可鎖定 50% 終期紅利', points: ['提取不影響基本保障額。'], caveat: '積存息率屬非保證。' },
+          generali: { headline: '最高可鎖定 20% 終期紅利', points: ['第 15 年或供滿後可鎖定。'], caveat: '上限僅 20%。' },
+          sunlife: { headline: '不設紅利鎖定功能', points: ['特別紅利只於特定情況發放。'], caveat: '無法提前鎖定成保證現金。' },
+          tip: '宏利可以鎖 50% 出嚟做教育基金，保障照樣留到 100 歲！'
+        }
+      },
+      {
+        id: 'valueAdd',
+        title: '13. 免費體檢、基因檢測與增值服務',
+        summary: {
+          manulife: '健康生態圈（MOVE＋醫療直付＋附加保障）',
+          generali: '無免費體檢／基因檢測',
+          sunlife: '✅ 5 次免費體檢＋免費癌症基因檢測'
+        },
+        detail: {
+          manulife: { headline: '一站式附加保障與 ManulifeMOVE 折扣', points: ['BB 出世後可於同一張單加醫療/意外。'], caveat: '無定期免費體檢券。' },
+          generali: { headline: '專注基本保障與低保費', points: ['1831 年創立，財務穩健。'], caveat: '無免費體檢及基因檢測。' },
+          sunlife: { headline: '5 次免費體檢＋免費癌症基因檢測', points: ['家長或 BB 皆可使用體檢券。'], caveat: '由第三方機構提供。' },
+          tip: '一家大細管理保單與加配醫保的方便度，宏利依然係一線。'
+        }
+      },
+      {
+        id: 'promo',
+        title: '14. 2026 Q4 最新優惠疊加潛力',
+        summary: {
+          manulife: '最高 35% 折扣＋HK$500 優惠券',
+          generali: '參考首年 ~4% 回贈（未含於建議書）',
+          sunlife: '高達 4 個月首年回贈（~33.3%）'
+        },
+        detail: {
+          manulife: { headline: '多重疊加，連儲蓄計劃最著數', points: ['單獨 20%（Promo 25279），連儲蓄 35%，可疊加 HK$500 券。'], caveat: '須 2026/12/31 前經 ePOS 遞交。' },
+          generali: { headline: '標準保費本身低', points: ['按市場參考約 4% 首年回贈計算。'], caveat: '須核實最新單張。' },
+          sunlife: { headline: '高達 4 個月首年回贈（約 33.3%）', points: ['約減 HK$4,164。'], caveat: '須 2027/01/31 前繕發。' },
+          tip: '善用頁面頂部優惠開關，即時比較扣減後嘅總供款！'
+        }
+      }
+    ];
+
+    // App State
+    let selectedPlans = ['manulife', 'generali'];
+    let currentChartType = 'premium';
+    let currentModalIdx = 0;
+    let currentDiseaseTab = 'severe';
+    let chartInstance = null;
+
+    const promos = {
+      manulifeBase: true,
+      manulifeCombo: false,
+      manulifeCoupon: false,
+      sunlifeRebate: true,
+      generaliRebatePct: 4
+    };
+
+    const fmtHKD = (n) => 'HK$' + Math.round(n).toLocaleString('en-HK');
+
+    function calcPlanFinancials(planId) {
+      const p = PLANS[planId];
+      const baseAnnual = p.annualPremiumHKD;
+      const totalStandard = baseAnnual * p.termYears;
+      let y1 = baseAnnual, y2 = baseAnnual;
+
+      if (planId === 'manulife') {
+        if (promos.manulifeBase) { y1 -= baseAnnual * 0.10; y2 -= baseAnnual * 0.10; }
+        if (promos.manulifeCombo) { y2 -= baseAnnual * 0.15; }
+        if (promos.manulifeCoupon) { y1 -= 500; }
+      } else if (planId === 'sunlife') {
+        if (promos.sunlifeRebate) { y1 -= baseAnnual * (4 / 12); }
+      } else if (planId === 'generali') {
+        y1 -= baseAnnual * (promos.generaliRebatePct / 100);
+      }
+
+      y1 = Math.max(0, y1); y2 = Math.max(0, y2);
+      const totalNet = y1 + y2 + baseAnnual * (p.termYears - 2);
+      const totalSaved = totalStandard - totalNet;
+      const cumPremiums = p.years.map((yr) => {
+        if (yr === 0) return 0;
+        if (yr === 1) return Math.round(y1);
+        return Math.round(y1 + y2 + baseAnnual * Math.max(0, Math.min(yr, p.termYears) - 2));
+      });
+      return { baseAnnual, totalStandard, y1, y2, totalNet, totalSaved, cumPremiums };
+    }
+
+    function renderPlanSelector() {
+      document.getElementById('planSelector').innerHTML = Object.values(PLANS).map((p) => {
+        const isSelected = selectedPlans.includes(p.id);
+        const slotIdx = selectedPlans.indexOf(p.id);
+        return `
+          <button onclick="togglePlan('${p.id}')"
+            class="plan-pill text-left p-3.5 rounded-2xl border-2 flex items-start justify-between gap-2 ${
+              isSelected ? `${p.borderClass} bg-white shadow-md` : 'border-slate-200 bg-slate-50/70 opacity-75 hover:opacity-100'
+            }">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="w-2.5 h-2.5 rounded-full" style="background:${p.color}"></span>
+                <span class="text-[11px] font-bold tracking-wide text-slate-500">${p.brand}</span>
+              </div>
+              <div class="text-sm font-black text-slate-900 leading-snug">${p.shortName}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${p.termYears}年供款期</div>
+            </div>
+            <span class="shrink-0 text-[11px] font-black px-2 py-0.5 rounded-full ${isSelected ? p.badgeClass : 'bg-slate-200 text-slate-500'}">
+              ${isSelected ? `方案 ${slotIdx + 1}` : '點選加入'}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function togglePlan(id) {
+      if (selectedPlans.includes(id)) return;
+      selectedPlans = [selectedPlans[1], id];
+      renderAll();
+    }
+
+    function renderPromoControls() {
+      document.getElementById('promoControls').innerHTML = `
+        <div class="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/50 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-emerald-800">宏利 2026 Q4 優惠</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">可疊加</span>
+          </div>
+          <label class="flex items-center justify-between text-xs cursor-pointer">
+            <span class="text-slate-700">25279 折扣 (首2年各10%)</span>
+            <input type="checkbox" ${promos.manulifeBase ? 'checked' : ''} onchange="promos.manulifeBase=this.checked; renderAll()" class="w-4 h-4 accent-emerald-600 rounded">
+          </label>
+          <label class="flex items-center justify-between text-xs cursor-pointer">
+            <span class="text-slate-700">連儲蓄額外折扣 (第2年 +15%)</span>
+            <input type="checkbox" ${promos.manulifeCombo ? 'checked' : ''} onchange="promos.manulifeCombo=this.checked; renderAll()" class="w-4 h-4 accent-emerald-600 rounded">
+          </label>
+          <label class="flex items-center justify-between text-xs cursor-pointer">
+            <span class="text-slate-700">心傳心優惠券 (首年即減 HK$500)</span>
+            <input type="checkbox" ${promos.manulifeCoupon ? 'checked' : ''} onchange="promos.manulifeCoupon=this.checked; renderAll()" class="w-4 h-4 accent-emerald-600 rounded">
+          </label>
+        </div>
+        <div class="p-3.5 rounded-xl border border-amber-200 bg-amber-50/50 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-amber-800">永明 2026 Q4 優惠</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">首年回贈</span>
+          </div>
+          <label class="flex items-center justify-between text-xs cursor-pointer">
+            <span class="text-slate-700">高達 4 個月回贈 (~33.3%)</span>
+            <input type="checkbox" ${promos.sunlifeRebate ? 'checked' : ''} onchange="promos.sunlifeRebate=this.checked; renderAll()" class="w-4 h-4 accent-amber-500 rounded">
+          </label>
+          <p class="text-[10px] text-amber-700/80 leading-relaxed pt-1">ℹ️ 按供款期及保費分級，須於 2027/01/31 前繕發。</p>
+        </div>
+        <div class="p-3.5 rounded-xl border border-rose-200 bg-rose-50/50 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-rose-800">忠意 首年回贈滑桿</span>
+            <span class="text-xs font-black text-rose-700">${promos.generaliRebatePct}%</span>
+          </div>
+          <input type="range" min="0" max="20" step="1" value="${promos.generaliRebatePct}"
+            oninput="promos.generaliRebatePct=Number(this.value); renderAll()" class="w-full accent-rose-600 cursor-pointer">
+          <p class="text-[10px] text-rose-700/80 leading-relaxed">ℹ️ 官網未列「跨越無限保」固定比例，預設 4% 供手動調校。</p>
+        </div>
+      `;
+    }
+
+    function renderSummaryCards() {
+      document.getElementById('summaryCards').innerHTML = selectedPlans.map((id) => {
+        const p = PLANS[id];
+        const f = calcPlanFinancials(id);
+        return `
+          <div class="glass-card rounded-2xl p-5 border-2 ${p.borderClass} shadow-sm flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="w-2.5 h-2.5 rounded-full" style="background:${p.color}"></span>
+                  <span class="text-xs font-bold tracking-wide text-slate-500">${p.brand}</span>
+                </div>
+                <h3 class="text-lg font-black text-slate-900 leading-snug">${p.name}</h3>
+              </div>
+              <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-full ${p.badgeClass}">${p.termYears}年繳</span>
+            </div>
+            <div class="rounded-xl p-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2" style="background:${p.bgSoft}">
+              <div>
+                <div class="text-xs font-semibold text-slate-500 mb-0.5">預計實繳總供款（已計已選優惠）</div>
+                <div class="text-3xl md:text-4xl font-black tracking-tight tabular-nums" style="color:${p.colorDark}">${fmtHKD(f.totalNet)}</div>
+              </div>
+              ${f.totalSaved > 0 ? `<div class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white/90 text-emerald-700 border border-emerald-200 self-start sm:self-auto whitespace-nowrap">已慳 ${fmtHKD(f.totalSaved)}</div>` : `<div class="text-xs font-medium text-slate-400 self-start sm:self-auto">標準總保費</div>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderChart() {
+      const ctx = document.getElementById('comparisonChart').getContext('2d');
+      const labels = PLANS.manulife.years.map((y) => (y === 0 ? '投保' : `第${y}年`));
+      const datasets = selectedPlans.map((id) => {
+        const p = PLANS[id];
+        const f = calcPlanFinancials(id);
+        let data = currentChartType === 'totalCash' ? p.totalCashHKD : (currentChartType === 'guaranteedCash' ? p.guaranteedCashHKD : f.cumPremiums);
+        return { label: p.shortName, data, borderColor: p.color, backgroundColor: p.bgSoft, borderWidth: 3, pointRadius: 4, pointHoverRadius: 6, tension: 0.25, fill: true };
+      });
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', labels: { font: { family: 'Noto Sans TC', weight: 'bold', size: 12 } } },
+            tooltip: { backgroundColor: 'rgba(15,23,42,0.92)', padding: 12, callbacks: { label: (c) => ` ${c.dataset.label}：${fmtHKD(c.parsed.y)}` } }
+          },
+          scales: {
+            y: { beginAtZero: true, ticks: { callback: (v) => v >= 1000000 ? `HK$${(v/1000000).toFixed(1)}M` : `HK$${(v/1000).toFixed(0)}k` }, grid: { color: 'rgba(226,232,240,0.8)' } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function renderFeatureTable() {
+      const [idA, idB] = selectedPlans;
+      const pA = PLANS[idA], pB = PLANS[idB];
+      document.getElementById('tableHeader').innerHTML = `
+        <div class="col-span-4">比較細項（按一下睇詳情）</div>
+        <div class="col-span-4 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:${pA.color}"></span><span class="truncate">${pA.shortName}</span></div>
+        <div class="col-span-4 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:${pB.color}"></span><span class="truncate">${pB.shortName}</span></div>
+      `;
+      document.getElementById('featureTable').innerHTML = FEATURES.map((feat, idx) => `
+        <div onclick="openModal(${idx})" class="feature-row grid grid-cols-12 gap-2 md:gap-3 items-center p-3 rounded-xl bg-white border border-slate-200/90">
+          <div class="col-span-4">
+            <div class="text-xs md:text-sm font-bold text-slate-900 leading-snug">${feat.title}</div>
+            <div class="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-teal-600">${feat.isDiseaseRow ? '展開完整疾病標籤對比 ↗' : '詳情 ↗'}</div>
+          </div>
+          <div class="col-span-4 text-xs md:text-sm font-medium text-slate-700 leading-snug">${feat.summary[idA]}</div>
+          <div class="col-span-4 text-xs md:text-sm font-medium text-slate-700 leading-snug">${feat.summary[idB]}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderMomVerdict() {
+      const pair = [...selectedPlans].sort().join('_');
+      let title = '', content = '';
+      if (pair === 'generali_manulife') {
+        title = '港媽點揀？【宏利《保寶未來》 vs 忠意《跨越無限保》】';
+        content = `<ul class="space-y-2 text-sm text-slate-200 leading-relaxed">
+          <li>• <strong class="text-emerald-300">穩陣實用派揀宏利：</strong>有<strong>保證現金價值</strong>＋<strong>50% 紅利鎖定</strong>＋<strong>非危疾 ICU 保障</strong>＋<strong>100% 額外生活守護</strong>。</li>
+          <li>• <strong class="text-rose-300">精打細算派揀忠意：</strong>總保費平約 HK$38,090，保至 22 歲包 <strong>ADHD、妥瑞症</strong>，22 歲前患癌額外 +40%。</li>
+        </ul>`;
+      } else if (pair === 'manulife_sunlife') {
+        title = '港媽點揀？【宏利《保寶未來》 vs 永明《福寶保》】';
+        content = `<ul class="space-y-2 text-sm text-slate-200 leading-relaxed">
+          <li>• <strong class="text-emerald-300">穩定與鎖定揀宏利：</strong><strong>保費保證不變</strong>，第 20 年起可<strong>鎖定 50% 紅利</strong>，兼有<strong>獨立 ICU</strong>。</li>
+          <li>• <strong class="text-amber-300">母嬰細節揀永明：</strong>20 年供滿保證 100% 總保費，包<strong>產後抑鬱、嚴重黃疸、5 次免費體檢</strong>。</li>
+        </ul>`;
+      } else {
+        title = '港媽點揀？【忠意《跨越無限保》 vs 永明《福寶保》】';
+        content = `<ul class="space-y-2 text-sm text-slate-200 leading-relaxed">
+          <li>• <strong class="text-rose-300">發育項目與無限次揀忠意：</strong>包 ADHD / 妥瑞症，但保證現金價值全程 HK$0。</li>
+          <li>• <strong class="text-amber-300">保本與母嬰保障揀永明：</strong>20 年供滿保證回本，但保費非保證且無紅利鎖定。</li>
+        </ul>`;
+      }
+      document.getElementById('momVerdict').innerHTML = `<div class="flex items-center gap-2 mb-3"><span class="text-xl">👩‍👧</span><h3 class="text-base md:text-lg font-black">${title}</h3></div>${content}`;
+    }
+
+    function openModal(idx) {
+      currentModalIdx = idx;
+      renderModalContent();
+      const modal = document.getElementById('detailModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('detailModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function renderDiseasePillCardsHTML(idA, idB) {
+      const pA = PLANS[idA], pB = PLANS[idB];
+      const listA = FULL_DISEASES[currentDiseaseTab][idA];
+      const listB = FULL_DISEASES[currentDiseaseTab][idB];
+
+      const setA = new Set(listA.map(getCanon));
+      const setB = new Set(listB.map(getCanon));
+
+      // Sort: unique ("對方無") first, then preserving original commonality order!
+      const sortedA = listA.map((name, i) => ({ name, idx: i, unique: !setB.has(getCanon(name)) }))
+                           .sort((x, y) => (y.unique - x.unique) || (x.idx - y.idx));
+      const sortedB = listB.map((name, i) => ({ name, idx: i, unique: !setA.has(getCanon(name)) }))
+                           .sort((x, y) => (y.unique - x.unique) || (x.idx - y.idx));
+
+      const uniqueCountA = sortedA.filter(x => x.unique).length;
+      const uniqueCountB = sortedB.filter(x => x.unique).length;
+
+      const renderPills = (arr) => arr.map(item => {
+        if (item.unique) {
+          return `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-red-300 bg-white text-red-700 text-xs font-semibold shadow-sm">
+              <span>${item.name}</span>
+              <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-rose-600 text-white leading-none">對方無</span>
+            </span>
+          `;
+        }
+        return `
+          <span class="inline-flex items-center px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-medium shadow-xs">
+            ${item.name}
+          </span>
+        `;
+      }).join('');
+
+      const tabLabels = [
+        { key: 'severe', label: `嚴重危疾 (${FULL_DISEASES.severe[idA].length} vs ${FULL_DISEASES.severe[idB].length})` },
+        { key: 'early', label: `早期／非嚴重 (${FULL_DISEASES.early[idA].length} vs ${FULL_DISEASES.early[idB].length})` },
+        { key: 'child', label: `兒童疾病 (${FULL_DISEASES.child[idA].length} vs ${FULL_DISEASES.child[idB].length})` }
+      ];
+
+      return `
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex flex-wrap bg-slate-100 p-1 rounded-xl gap-1">
+              ${tabLabels.map(t => `
+                <button onclick="currentDiseaseTab='${t.key}'; renderModalContent()"
+                  class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                    currentDiseaseTab === t.key ? 'bg-slate-900 text-white shadow' : 'text-slate-600 hover:text-slate-900'
+                  }">${t.label}</button>
+              `).join('')}
+            </div>
+            <span class="text-[11px] text-slate-500">已按「對方無」優先 ＋ 實際常見程度排序</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Left Panel -->
+            <div class="rounded-2xl border ${pA.panelBg} overflow-hidden flex flex-col">
+              <div class="flex items-center justify-between px-4 py-3 bg-white/75 border-b border-slate-200/70">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full" style="background:${pA.color}"></span>
+                  <span class="text-sm font-black text-slate-900">${pA.shortName}（${listA.length} 種）</span>
+                </div>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+                  對方無：${uniqueCountA} 項
+                </span>
+              </div>
+              <div class="p-3.5 flex flex-wrap gap-2 max-h-[380px] overflow-y-auto custom-scroll">
+                ${renderPills(sortedA)}
+              </div>
+            </div>
+
+            <!-- Right Panel -->
+            <div class="rounded-2xl border ${pB.panelBg} overflow-hidden flex flex-col">
+              <div class="flex items-center justify-between px-4 py-3 bg-white/75 border-b border-slate-200/70">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full" style="background:${pB.color}"></span>
+                  <span class="text-sm font-black text-slate-900">${pB.shortName}（${listB.length} 種）</span>
+                </div>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+                  對方無：${uniqueCountB} 項
+                </span>
+              </div>
+              <div class="p-3.5 flex flex-wrap gap-2 max-h-[380px] overflow-y-auto custom-scroll">
+                ${renderPills(sortedB)}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderModalContent() {
+      const feat = FEATURES[currentModalIdx];
+      const [idA, idB] = selectedPlans;
+      const pA = PLANS[idA], pB = PLANS[idB];
+
+      document.getElementById('modalIndexBadge').textContent = `細項 ${currentModalIdx + 1} / ${FEATURES.length}`;
+      document.getElementById('modalTitle').textContent = feat.title;
+
+      if (feat.isDiseaseRow) {
+        document.getElementById('modalBody').innerHTML = `
+          ${renderDiseasePillCardsHTML(idA, idB)}
+          <div class="rounded-2xl p-3.5 bg-gradient-to-r from-teal-50 to-emerald-50 border border-teal-200 text-xs text-teal-900 leading-relaxed">
+            <strong class="text-teal-800">💡 排序說明：</strong>${feat.detail.tip}
+          </div>
+        `;
+        return;
+      }
+
+      const dA = feat.detail[idA], dB = feat.detail[idB];
+      document.getElementById('modalBody').innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-2xl p-4 border-2 ${pA.borderClass} bg-white/90 space-y-2.5">
+            <span class="text-xs font-black px-2 py-0.5 rounded-full ${pA.badgeClass}">${pA.shortName}</span>
+            <h4 class="text-sm font-black text-slate-900">${dA.headline}</h4>
+            <ul class="space-y-1.5 text-xs text-slate-700 leading-relaxed">
+              ${dA.points.map(pt => `<li class="flex gap-1.5"><span class="text-emerald-600 font-bold">•</span><span>${pt}</span></li>`).join('')}
+            </ul>
+            <div class="text-[11px] p-2.5 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-800"><strong>⚠️ 留意／限制：</strong>${dA.caveat}</div>
+          </div>
+          <div class="rounded-2xl p-4 border-2 ${pB.borderClass} bg-white/90 space-y-2.5">
+            <span class="text-xs font-black px-2 py-0.5 rounded-full ${pB.badgeClass}">${pB.shortName}</span>
+            <h4 class="text-sm font-black text-slate-900">${dB.headline}</h4>
+            <ul class="space-y-1.5 text-xs text-slate-700 leading-relaxed">
+              ${dB.points.map(pt => `<li class="flex gap-1.5"><span class="text-emerald-600 font-bold">•</span><span>${pt}</span></li>`).join('')}
+            </ul>
+            <div class="text-[11px] p-2.5 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-800"><strong>⚠️ 留意／限制：</strong>${dB.caveat}</div>
+          </div>
+        </div>
+        <div class="rounded-2xl p-3.5 bg-gradient-to-r from-teal-50 to-emerald-50 border border-teal-200 text-xs text-teal-900 leading-relaxed">
+          <strong class="text-teal-800">💡 見客 Golden Tip：</strong>${feat.detail.tip}
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      renderPlanSelector();
+      renderPromoControls();
+      renderSummaryCards();
+      renderChart();
+      renderFeatureTable();
+      renderMomVerdict();
+    }
+
+    document.querySelectorAll('.chart-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentChartType = btn.dataset.chart;
+        document.querySelectorAll('.chart-tab').forEach((b) => {
+          b.className = 'chart-tab px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900';
+        });
+        btn.className = 'chart-tab px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-slate-900 text-white shadow';
+        renderChart();
+      });
+    });
+
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('detailModal').addEventListener('click', (e) => { if (e.target.id === 'detailModal') closeModal(); });
+    document.getElementById('prevFeatureBtn').addEventListener('click', () => {
+      currentModalIdx = (currentModalIdx - 1 + FEATURES.length) % FEATURES.length;
+      renderModalContent();
+    });
+    document.getElementById('nextFeatureBtn').addEventListener('click', () => {
+      currentModalIdx = (currentModalIdx + 1) % FEATURES.length;
+      renderModalContent();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (document.getElementById('detailModal').classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeModal();
+      if (e.key === 'ArrowLeft') { currentModalIdx = (currentModalIdx - 1 + FEATURES.length) % FEATURES.length; renderModalContent(); }
+      if (e.key === 'ArrowRight') { currentModalIdx = (currentModalIdx + 1) % FEATURES.length; renderModalContent(); }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
